@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FX Dashboard Ultra-Visual Blue Pro (W1/D1 - Gold Synced)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --border-color: #334155;
+            --bg-up: #1e3a8a;
+            --bg-down: #7f1d1d;
+            --bg-mixed: #3b0764;
+            --bg-none: #1e293b;
+            --col1-accent: #6366f1;
+            --col2-accent: #14b8a6;
+            --col3-accent: #f59e0b;
+            --gold-glow: #ffd700;
+            --gold-text: #fff3a0;
+            --gold-gradient: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --h4-blue: #38bdf8;
+            --h4-blue-glow: rgba(56, 189, 248, 0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding-top: 110px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .header-fixed {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background-color: rgba(15, 23, 42, 0.98);
+            z-index: 100;
+            padding: 12px 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #334155;
+        }
+
+        .timer-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr;
+            gap: 10px;
+            text-align: center;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .timer-box {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 60px;
+        }
+
+        .timer-box.main {
+            background: #0f172a;
+            border-color: #6366f1;
+            box-shadow: inset 0 0 10px rgba(99, 102, 241, 0.2);
+        }
+
+        .timer-label {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .timer-value {
+            font-size: 22px;
+            font-weight: 800;
+            font-family: 'Courier New', Courier, monospace;
+            line-height: 1.1;
+        }
+
+        .date-value {
+            font-size: 12px;
+            font-weight: bold;
+            color: #cbd5e1;
+            margin-bottom: 2px;
+        }
+        
+        #timer-real { color: #f8fafc; }
+        #timer-close-d { color: #facc15; font-size: 24px; text-shadow: 0 0 12px rgba(250, 204, 21, 0.4); }
+        #timer-close-h4 { 
+            color: var(--h4-blue); 
+            font-size: 24px; 
+            text-shadow: 0 0 12px var(--h4-blue-glow); 
+        }
+
+        .container { width: 98%; max-width: 1600px; padding: 5px; }
+        
+        .dashboard-grid { 
+            display: grid; 
+            grid-template-columns: repeat(1, 1fr); 
+            gap: 12px; 
+            margin-bottom: 90px; 
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 1200px) {
+            .dashboard-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .column-container { display: flex; flex-direction: column; gap: 8px; }
+
+        .col-type-1 .pair-name { color: var(--col1-accent); }
+        .col-type-2 .pair-name { color: var(--col2-accent); }
+        .col-type-3 .pair-name { color: var(--col3-accent); }
+        .col-type-1 .pair-card { border-left: 4px solid var(--col1-accent); }
+        .col-type-2 .pair-card { border-left: 4px solid var(--col2-accent); }
+        .col-type-3 .pair-card { border-left: 4px solid var(--col3-accent); }
+
+        .pair-card {
+            background: var(--bg-none);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .pair-card.gold-mode {
+            border: 2px solid var(--gold-glow) !important;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            transform: scale(1.01);
+            z-index: 10;
+        }
+        .pair-card.gold-mode .pair-name {
+            color: var(--gold-text) !important;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+            font-size: 14px;
+        }
+
+        .pair-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+        .header-left { display: flex; align-items: center; gap: 6px; }
+        .pair-name { font-size: 13px; font-weight: 800; }
+        
+        .lock-btn {
+            background: none; border: none; font-size: 12px; cursor: pointer; padding: 2px; line-height: 1; opacity: 0.4; transition: opacity 0.2s;
+        }
+        .lock-btn:hover { opacity: 1; }
+        .lock-btn.locked { opacity: 1; filter: drop-shadow(0 0 3px var(--gold-glow)); }
+
+        .status-summary { font-size: 11px; font-weight: bold; font-family: monospace; }
+
+        .row-container { display: flex; flex-direction: column; gap: 4px; }
+        .layer-row { display: flex; align-items: center; gap: 6px; }
+        .layer-badge {
+            width: 24px; height: 18px; display: flex; align-items: center; justify-content: center;
+            border-radius: 3px; font-size: 9px; font-weight: bold; color: #cbd5e1; background: #475569;
+        }
+
+        .btn-group { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; flex-grow: 1; }
+        .opt-btn {
+            background: #334155; border: 1px solid #475569; color: #e2e8f0;
+            padding: 6px 0; font-size: 10px; font-weight: bold; border-radius: 3px; cursor: pointer;
+            transition: background-color 0.1s;
+        }
+        .opt-btn:hover { background: #475569; }
+
+        .opt-btn.active[data-type^="up"] { background: #2563eb !important; border-color: #3b82f6 !important; }
+        .opt-btn.active[data-type^="down"] { background: #dc2626 !important; border-color: #ef4444 !important; }
+        
+        /* ゴールド（近金色）ボタンの共通装飾 */
+        .opt-btn.gold-btn-active {
+            background: var(--gold-gradient) !important;
+            color: #000 !important;
+            border: 1px solid #fff !important;
+            box-shadow: 0 0 8px var(--gold-glow);
+        }
+
+        .footer-action {
+            position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.95);
+            padding: 12px; display: flex; justify-content: center; gap: 15px; backdrop-filter: blur(6px);
+            border-top: 1px solid #334155; z-index: 100;
+        }
+        .action-btn { background-color: #334155; color: white; border: none; padding: 10px 24px; font-size: 13px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+        .action-btn:hover { background-color: #475569; }
+        .toast { position: fixed; top: 115px; left: 50%; transform: translateX(-50%); background: #facc15; color: #000; padding: 8px 20px; border-radius: 20px; font-size: 12px; font-weight: bold; opacity: 0; transition: opacity 0.3s; z-index: 1000; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<header class="header-fixed">
+    <div class="timer-container">
+        <div class="timer-box">
+            <div class="timer-label">D1 CLOSE</div>
+            <div class="timer-value" id="timer-close-d">--:--:--</div>
+        </div>
+
+        <div class="timer-box main">
+            <div class="date-value" id="date-real">----/--/-- (---)</div>
+            <div class="timer-value" id="timer-real">--:--:--</div>
+        </div>
+
+        <div class="timer-box">
+            <div class="timer-label">H4 CLOSE</div>
+            <div class="timer-value" id="timer-close-h4">--:--:--</div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="dashboard-grid">
+        <div class="column-container col-type-1" id="col-1"></div>
+        <div class="column-container col-type-2" id="col-2"></div>
+        <div class="column-container col-type-3" id="col-3"></div>
+    </div>
+</div>
+
+<div class="footer-action">
+    <button class="action-btn" style="background: #475569;" id="resetAllBtn">RESET ALL</button>
+    <button class="action-btn" style="background: #2563eb;" id="copyAllBtn">COPY DATA</button>
+</div>
+
+<div class="toast" id="toast">COPIED!</div>
+
+<script>
+    const columnData = {
+        col1: ["EURUSD", "GBPUSD", "AUDUSD", "NZDUSD", "USDJPY", "USDCHF", "USDCAD", "EURGBP", "EURAUD", "EURNZD"],
+        col2: ["EURJPY", "EURCHF", "EURCAD", "GBPAUD", "GBPNZD", "GBPJPY", "GBPCHF", "GBPCAD", "AUDNZD", "AUDJPY"],
+        col3: ["AUDCHF", "AUDCAD", "NZDJPY", "NZDCHF", "NZDCAD", "CADJPY", "CADCHF", "CHFJPY"]
+    };
+
+    const options = [
+        { label: '切', full: '上昇：切った', type: 'up-cut' },
+        { label: '戻', full: '上昇：戻った', type: 'up-ret' },
+        { label: '返', full: '上昇：切り返した', type: 'up-rev' }, // 左から3番目
+        { label: '切', full: '下降：切った', type: 'down-cut' },
+        { label: '戻', full: '下降：戻った', type: 'down-ret' },
+        { label: '返', full: '下降：切り返した', type: 'down-rev' } // 一番右（6番目）
+    ];
+
+    let pairStates = JSON.parse(localStorage.getItem('fx_dashboard_states')) || {};
+
+    Object.keys(columnData).forEach((colKey, colIdx) => {
+        const colContainer = document.getElementById(`col-${colIdx + 1}`);
+        columnData[colKey].forEach(pair => {
+            if (!pairStates[pair]) {
+                pairStates[pair] = { layer1: null, layer2: null, locked: false };
+            }
+            if (pairStates[pair].locked === undefined) {
+                pairStates[pair].locked = false;
+            }
+            
+            const card = document.createElement('div');
+            card.className = 'pair-card'; card.id = `card-${pair}`;
+            card.innerHTML = `
+                <div class="pair-header">
+                    <div class="header-left">
+                        <span class="pair-name">${pair}</span>
+                        <button class="lock-btn ${pairStates[pair].locked ? 'locked' : ''}" id="lock-${pair}" title="Resetから除外">
+                            ${pairStates[pair].locked ? '🔒' : '🔓'}
+                        </button>
+                    </div>
+                    <span class="status-summary" id="summary-${pair}">-</span>
+                </div>
+                <div class="row-container">
+                    <div class="layer-row"><span class="layer-badge">W1</span><div class="btn-group" id="g1-${pair}"></div></div>
+                    <div class="layer-row"><span class="layer-badge">D1</span><div class="btn-group" id="g2-${pair}"></div></div>
+                </div>`;
+            colContainer.appendChild(card);
+            
+            const lockBtn = card.querySelector(`#lock-${pair}`);
+            lockBtn.onclick = () => toggleLock(pair, lockBtn);
+            
+            [1, 2].forEach(lNum => {
+                const group = document.getElementById(`g${lNum}-${pair}`);
+                options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn'; 
+                    btn.textContent = opt.label; 
+                    btn.setAttribute('data-type', opt.type);
+                    btn.setAttribute('data-idx', idx); // インデックスを保持 (2: 左返, 5: 右返)
+                    
+                    btn.onclick = () => handleBtn(pair, lNum, opt.full, btn);
+                    group.appendChild(btn);
+                });
+            });
+            updateVisual(pair);
+        });
+    });
+
+    function toggleLock(pair, el) {
+        pairStates[pair].locked = !pairStates[pair].locked;
+        if (pairStates[pair].locked) {
+            el.classList.add('locked');
+            el.textContent = '🔒';
+        } else {
+            el.classList.remove('locked');
+            el.textContent = '🔓';
+        }
+        localStorage.setItem('fx_dashboard_states', JSON.stringify(pairStates));
+    }
+
+    function handleBtn(pair, layer, txt, el) {
+        const key = layer === 1 ? 'layer1' : 'layer2';
+        if (pairStates[pair][key] === txt) {
+            pairStates[pair][key] = null;
+        } else {
+            pairStates[pair][key] = txt;
+        }
+        
+        localStorage.setItem('fx_dashboard_states', JSON.stringify(pairStates));
+        updateVisual(pair);
+    }
+
+    // ボタンのハイライトとカード全体の視覚効果を一括更新
+    function updateVisual(pair) {
+        const card = document.getElementById(`card-${pair}`);
+        const smry = document.getElementById(`summary-${pair}`);
+        const { layer1: l1, layer2: l2 } = pairStates[pair];
+        
+        // --- 1. ボタンごとの個別アクティブ状態・ゴールド条件を判定 ---
+        const g1Buttons = card.querySelectorAll('#g1-' + pair + ' .opt-btn');
+        const g2Buttons = card.querySelectorAll('#g2-' + pair + ' .opt-btn');
+
+        // W1（上段）の処理
+        g1Buttons.forEach((btn, idx) => {
+            btn.classList.remove('active', 'gold-btn-active');
+            const opt = options[idx];
+            if (l1 === opt.full) {
+                // W1は単体で「返（idx: 2, 5）」ならゴールド確定
+                if (idx === 2 || idx === 5) btn.classList.add('gold-btn-active');
+                else btn.classList.add('active');
+            }
+        });
+
+        // D1（下段）の処理
+        g2Buttons.forEach((btn, idx) => {
+            btn.classList.remove('active', 'gold-btn-active');
+            const opt = options[idx];
+            if (l2 === opt.full) {
+                if (idx === 2 && l1 === '上昇：切り返した') {
+                    // W1の左「返」かつD1の左「返」ならゴールド
+                    btn.classList.add('gold-btn-active');
+                } else if (idx === 5 && l1 === '下降：切り返した') {
+                    // W1の右「返」かつD1の右「返」ならゴールド
+                    btn.classList.add('gold-btn-active');
+                } else {
+                    // 条件を満たさない通常の「返」やその他の状態は通常アクティブ
+                    btn.classList.add('active');
+                }
+            }
+        });
+
+        // --- 2. カードの全体背景と枠線の制御 ---
+        if (l1 && l1.includes('切り返した')) card.classList.add('gold-mode'); else card.classList.remove('gold-mode');
+        
+        const fmt = (t) => t ? t.replace('上昇：','🔵').replace('下降：','🔴').replace('った','').replace('した','') : '-';
+        smry.textContent = `${fmt(l1)} / ${fmt(l2)}`;
+        
+        if (l1?.includes('上昇')) card.style.backgroundColor = 'var(--bg-up)';
+        else if (l1?.includes('下降')) card.style.backgroundColor = 'var(--bg-down)';
+        else if (l2) card.style.backgroundColor = 'var(--bg-mixed)';
+        else card.style.backgroundColor = 'var(--bg-none)';
+    }
+
+    function updateTimers() {
+        const now = new Date();
+        const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const day = days[now.getDay()];
+        
+        document.getElementById('date-real').textContent = `${y}/${m}/${d} (${day})`;
+        document.getElementById('timer-real').textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        
+        const startDST = new Date(y, 2, 14); startDST.setDate(14 - startDST.getDay());
+        const endDST = new Date(y, 10, 7); endDST.setDate(7 - endDST.getDay());
+        const isDST = (now >= startDST && now < endDST);
+        const cHour = isDST ? 6 : 7;
+        
+        const tD = new Date(y, now.getMonth(), now.getDate(), cHour, 0, 0);
+        if (now >= tD) tD.setDate(tD.getDate() + 1);
+        const dD = tD - now;
+        
+        let tH4 = new Date(y, now.getMonth(), now.getDate(), cHour, 0, 0);
+        while (tH4 <= now) tH4.setHours(tH4.getHours() + 4);
+        const dH4 = tH4 - now;
+
+        const f = (ms) => {
+            const s = Math.floor(ms/1000);
+            return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+        };
+        document.getElementById('timer-close-d').textContent = f(dD);
+        document.getElementById('timer-close-h4').textContent = f(dH4);
+    }
+    setInterval(updateTimers, 1000); updateTimers();
+
+    document.getElementById('copyAllBtn').onclick = () => {
+        let lines = ["【FX DATA】"];
+        Object.keys(pairStates).forEach(p => {
+            if(pairStates[p].layer1 || pairStates[p].layer2) 
+                lines.push(`${p}: W1[${pairStates[p].layer1||'-'}] D1[${pairStates[p].layer2||'-'}]`);
+        });
+        navigator.clipboard.writeText(lines.join('\n')).then(() => {
+            const t = document.getElementById('toast'); t.style.opacity = 1;
+            setTimeout(() => t.style.opacity = 0, 2000);
+        });
+    };
+
+    document.getElementById('resetAllBtn').onclick = () => {
+        if(confirm('RESET ALL? (Locked items will be kept)')) {
+            Object.keys(pairStates).forEach(p => { 
+                if (!pairStates[p].locked) {
+                    pairStates[p] = { layer1: null, layer2: null, locked: false }; 
+                }
+                updateVisual(p); 
+            });
+            localStorage.setItem('fx_dashboard_states', JSON.stringify(pairStates));
+        }
+    };
+</script>
+</body>
+</html>
